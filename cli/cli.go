@@ -20,10 +20,11 @@ import (
 
 // variables for the flags
 var (
-	projectPath  string
-	projectName  string
-	databaseFlag bool
-	frontendFlag bool
+	projectPath    string
+	projectName    string
+	databaseFlag   bool
+	frontendFlag   bool
+	skipPreprocess bool
 )
 
 // Variables to know what needs to be in the main
@@ -57,7 +58,13 @@ var generateCmd = &cobra.Command{
 	Long:    "Je nach übergebener Spec (OpenAPI bzw. AsyncAPI) wird der passende Generator aufgerufen.",
 	Example: "  dredger generate api.yaml async.yaml moreasync.yaml -o ./out -n multi",
 	Args:    cobra.MinimumNArgs(1),
-	Run: func(cmd *cobra.Command, args []string) {
+	// Cobra would otherwise print "Error: ..." followed by the full usage
+	// block, which buries the actual error message. Errors are handled below
+	// (collisions are logged via zerolog); returning them still yields a
+	// non-zero exit code.
+	SilenceUsage:  true,
+	SilenceErrors: true,
+	RunE: func(cmd *cobra.Command, args []string) error {
 		if projectPath == "" {
 			projectPath = "src"
 		}
@@ -113,11 +120,16 @@ var generateCmd = &cobra.Command{
 					ModuleName:   projectName,
 					DatabaseName: "database",
 					Flags: gen.Flags{
-						AddDatabase: databaseFlag,
-						AddFrontend: frontendFlag,
+						AddDatabase:    databaseFlag,
+						AddFrontend:    frontendFlag,
+						SkipPreprocess: skipPreprocess,
 					},
 				}
 				if err := gen.GenerateServer(config); err != nil {
+					if errors.Is(err, parser.ErrNameCollision) {
+						log.Error().Msg(err.Error())
+						return err
+					}
 					log.Error().Err(err).Msg("OpenAPI: Fehler beim Generieren")
 				}
 				openapi = true
@@ -191,13 +203,15 @@ var generateCmd = &cobra.Command{
 		// TODO: create go files from tmpl `templ generate web/pages/*.templ`
 
 		log.Info().Msg("DONE project created at: " + projectDestination)
+
+		return nil
 	},
 }
 
 // Execute adds all child commands to the root command and sets flags appropriately.
 // This is called by main.main(). It only needs to happen once to the rootCmd.
 func Execute() {
-	rootCmd.AddCommand(generateCmd, showVersion)
+	rootCmd.AddCommand(generateCmd, showVersion, preprocessCmd)
 	if err := rootCmd.Execute(); err != nil {
 		os.Exit(1)
 	}
@@ -209,5 +223,11 @@ func init() {
 	generateCmd.Flags().StringVarP(&projectName, "name", "n", "default", "Modulname des erzeugten Codes")
 	generateCmd.Flags().BoolVarP(&databaseFlag, "database", "D", false, "füge SQLite3-Datenbank in den generierten Code ein")
 	generateCmd.Flags().BoolVarP(&frontendFlag, "frontend", "f", false, "füge Frontend-Code hinzu")
+	generateCmd.Flags().BoolVar(
+		&skipPreprocess,
+		"skip-preprocess",
+		false,
+		"do not move inline endpoint schemas into components/schemas",
+	)
 
 }

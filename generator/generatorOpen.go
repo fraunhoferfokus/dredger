@@ -74,9 +74,16 @@ func GenerateServer(conf GeneratorConfig) error {
 	spec := &openapi3.T{}
 	var err error
 	if conf.OpenAPIPath != "" {
-		spec, err = oasparser.ParseOpenAPISpecFile(conf.OpenAPIPath)
+		spec, err = oasparser.ParseOpenAPISpecFile(
+			conf.OpenAPIPath,
+			oasparser.WithSkipPreprocess(conf.SkipPreprocess),
+		)
 		if err != nil || spec == nil {
-			log.Error().Err(err).Msg("Failed to load OpenAPI spec file")
+			// Name collisions are logged by the caller with the full, readable
+			// message; the zerolog .Err field would escape its newlines.
+			if !errors.Is(err, oasparser.ErrNameCollision) {
+				log.Error().Err(err).Msg("Failed to load OpenAPI spec file")
+			}
 			return err
 		}
 	}

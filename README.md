@@ -53,6 +53,19 @@ Generation flags:
 - `-o [Output path]` Specifies the output path for the generated REST API.
 - `-n [Module name]` Specifies the go module name.
 - `-D` Generates boilerplate code for a basic SQLite database.
+- `--skip-preprocess` Do not move inline endpoint schemas into `components/schemas`.
+
+By default, complex inline schemas on request bodies and parameters are moved
+into `components/schemas` and referenced with `$ref` before generation. To
+inspect the transformed spec without generating code:
+
+```bash
+go run main.go preprocess ./examples/stores/stores.yaml -o ./preprocessed.yaml
+```
+
+The output is a semantic view of what the generator sees: YAML comments, anchors
+and the original formatting are lost, and map ordering is normalized. It is not
+a formatting-preserving transform.
 
 For typical tasks you can use the [just](https://just.systems/man/en/) recipes:
 
