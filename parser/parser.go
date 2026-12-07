@@ -8,7 +8,26 @@ import (
 	"github.com/rs/zerolog/log"
 )
 
-func ParseOpenAPISpecFile(path string) (*openapi3.T, error) {
+// ParseOption configures ParseOpenAPISpecFile.
+type ParseOption func(*parseConfig)
+
+type parseConfig struct {
+	skipPreprocess bool
+}
+
+// WithSkipPreprocess disables the inline-schema preprocessing pass when true.
+func WithSkipPreprocess(skip bool) ParseOption {
+	return func(c *parseConfig) { c.skipPreprocess = skip }
+}
+
+func ParseOpenAPISpecFile(path string, opts ...ParseOption) (*openapi3.T, error) {
+	cfg := parseConfig{}
+	for _, opt := range opts {
+		if opt != nil {
+			opt(&cfg)
+		}
+	}
+
 	if !fs.CheckIfFileExists(path) {
 		return nil, errors.New("file not found")
 	}
@@ -23,6 +42,14 @@ func ParseOpenAPISpecFile(path string) (*openapi3.T, error) {
 	}
 
 	log.Info().Msg("OpenAPI Spec file loaded successfully.")
+
+	if !cfg.skipPreprocess {
+		n, err := PreprocessInlineSchemas(spec)
+		if err != nil {
+			return nil, err
+		}
+		log.Info().Int("schemas", n).Msg("Inline schemas moved to components/schemas")
+	}
 
 	err = spec.Validate(loader.Context)
 	if err != nil {

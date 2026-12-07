@@ -2,6 +2,8 @@ module dredger
 
 go 1.25.0
 
+toolchain go1.27.4
+
 require (
 	github.com/Masterminds/sprig/v3 v3.3.0
 	github.com/a-h/templ v0.2.663
