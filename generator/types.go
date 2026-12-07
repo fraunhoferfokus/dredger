@@ -1,10 +1,11 @@
 package generator
 
 type Flags struct {
-	AddDatabase bool
-	AddFrontend bool
-	OpenAPI     bool
-	AsyncAPI    bool
+	AddDatabase    bool
+	AddFrontend    bool
+	OpenAPI        bool
+	AsyncAPI       bool
+	SkipPreprocess bool
 }
 
 type AuthConfig struct {
