@@ -1,12 +1,8 @@
 {{ define "imports" }}
-
-
-  import (
-    {{ range .ImportDefs -}}
-        {{- if .Name -}} {{ .Name }} {{ end -}}
-        {{- if .URL -}} {{ .URL }} {{ end }}
-    {{- end }}
+import (
+{{- range .ImportDefs }}
+    {{ if .Name }}{{ .Name }} {{ end }}{{ .URL }}
+{{- end }}
     "fmt"
-  )
-
+)
 {{ end }}
