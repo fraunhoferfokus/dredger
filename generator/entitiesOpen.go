@@ -540,7 +540,7 @@ func generateImports() ImportsConfig {
 		importDefs = append(importDefs, ImportDefinition{"", "\"github.com/google/uuid\""})
 	}
 	if IMPORT_TIME {
-		importDefs = append(importDefs, ImportDefinition{"time", ""})
+		importDefs = append(importDefs, ImportDefinition{"", "\"time\""})
 	}
 
 	conf := ImportsConfig{

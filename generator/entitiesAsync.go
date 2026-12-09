@@ -165,10 +165,10 @@ func toGoTypeAsync(s *asyncapiv3.Schema) (string, bool) {
 func generateAsyncImports() ImportsConfig {
 	var defs []ImportDefinition
 	if IMPORT_UUID {
-		defs = append(defs, ImportDefinition{"uuid", "\"github.com/google/uuid\""})
+		defs = append(defs, ImportDefinition{"", "\"github.com/google/uuid\""})
 	}
 	if IMPORT_TIME {
-		defs = append(defs, ImportDefinition{"time", ""})
+		defs = append(defs, ImportDefinition{"", "\"time\""})
 	}
 	return ImportsConfig{ImportDefs: defs}
 }
